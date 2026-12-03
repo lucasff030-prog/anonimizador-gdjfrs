@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Íntegras de processos em segredo de justiça com comando interno de anonimização — Gabinete do Des. Firmo.">
+  <title>Anonimização de Íntegras · Gabinete do Des. Firmo</title>
+  <link rel="icon" href="assets/icone.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/estilo.css">
+  <script src="vendor/pdf-lib/pdf-lib.min.js" defer></script>
+  <script type="module" src="assets/app.js"></script>
+</head>
+<body>
+  <header class="topo">
+    <div class="topo-faixa">
+      <div class="marca">
+        <svg class="emblema" viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <circle cx="32" cy="32" r="25.5" fill="none" stroke="currentColor" stroke-width=".8" opacity=".6"/>
+          <path d="M32 14v34M22 48h20M19 22h26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="32" cy="14" r="2" fill="currentColor"/>
+          <path d="M19 22l-6 12h12zM45 22l-6 12h12z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+          <path d="M13 34a6 3 0 0 0 12 0M39 34a6 3 0 0 0 12 0" fill="currentColor" opacity=".35"/>
+        </svg>
+        <div>
+          <p class="sobre">TJDFT · 8ª Turma Cível</p>
+          <h1>Gabinete do Des. Firmo</h1>
+        </div>
+      </div>
+      <p class="selo" title="O PDF é lido pelo seu próprio navegador. Nada é enviado nem guardado.">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4.5" y="10" width="15" height="10.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="15.2" r="1.6" fill="currentColor"/></svg>
+        Os arquivos não saem do seu computador
+      </p>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <section class="abertura">
+      <h2>Anonimização de íntegras</h2>
+      <p>Para processos em <strong>segredo de justiça</strong>: solte a íntegra baixada do PJe e receba <strong>um PDF só</strong> com três partes. Primeiro, o <strong>comando interno</strong>: na minuta, as partes só pelas iniciais (<em>Maria da Silva Santos</em> vira <em>M. S. S.</em>); na ementa, nada que as identifique. Depois, a <strong>versão anonimizada</strong> do texto. Por fim, a <strong>cópia integral</strong>, com fotos e documentos.</p>
+    </section>
+
+    <ol class="etapas" aria-label="Etapas">
+      <li data-etapa="1" class="ativa"><span>1</span>Recurso</li>
+      <li data-etapa="2"><span>2</span>Íntegras</li>
+      <li data-etapa="3"><span>3</span>Iniciais</li>
+      <li data-etapa="4"><span>4</span>PDF</li>
+    </ol>
+
+    <!-- 1. Tipo de recurso -->
+    <section class="cartao" id="etapa-1">
+      <h3 class="titulo-etapa">Qual é o recurso?</h3>
+      <div class="opcoes-tipo">
+        <button type="button" class="tipo" data-tipo="agi">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="6" width="22" height="29" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="18" y="13" width="22" height="29" rx="2.5" class="folha-frente" stroke="currentColor" stroke-width="2"/><path d="M23 21h12M23 26h12M23 31h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <strong>Agravo de Instrumento</strong>
+          <span>Duas íntegras: a do agravo e a do processo de origem</span>
+        </button>
+        <button type="button" class="tipo" data-tipo="apc">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="12" y="7" width="24" height="34" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M18 16h12M18 21h12M18 26h12M18 31h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <strong>Apelação</strong>
+          <span>Uma íntegra: a dos autos da apelação</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. Arquivos -->
+    <section class="cartao" id="etapa-2" hidden>
+      <div class="cabeca-etapa">
+        <h3 class="titulo-etapa">Solte as íntegras</h3>
+        <button type="button" class="link" id="trocar-tipo">Trocar o recurso</button>
+      </div>
+      <p class="ajuda" id="ajuda-arquivos"></p>
+      <div id="zonas" class="zonas"></div>
+      <div class="acoes">
+        <button type="button" class="botao" id="ir-conferencia" disabled>Continuar</button>
+      </div>
+    </section>
+
+    <!-- 3. Iniciais -->
+    <section class="cartao" id="etapa-3" hidden>
+      <div class="cabeca-etapa">
+        <h3 class="titulo-etapa">Confira as iniciais</h3>
+        <button type="button" class="link" id="voltar-arquivos">Voltar às íntegras</button>
+      </div>
+      <p class="ajuda">Estas são as partes da capa do PJe e as iniciais que vão no comando e na versão anonimizada. Desmarque quem não deve ser trocado, ajuste as iniciais se precisar ou acrescente alguém.</p>
+      <div id="resumo-processo" class="resumo-processo"></div>
+      <div id="tabela-pessoas"></div>
+      <div class="acrescentar">
+        <label for="novo-nome">Faltou alguém (um filho, um familiar)? Escreva o nome completo, um por linha:</label>
+        <div class="linha-acrescentar">
+          <textarea id="novo-nome" rows="2" placeholder="Nome completo como aparece nos autos"></textarea>
+          <button type="button" class="botao secundario" id="acrescentar">Acrescentar</button>
+        </div>
+      </div>
+      <fieldset class="categorias">
+        <legend>Na versão anonimizada, também omitir</legend>
+        <div id="lista-categorias"></div>
+      </fieldset>
+      <div class="acoes">
+        <button type="button" class="botao" id="gerar">Preparar o PDF</button>
+      </div>
+    </section>
+
+    <!-- 4. PDF -->
+    <section class="cartao" id="etapa-4" hidden>
+      <div class="cabeca-etapa">
+        <h3 class="titulo-etapa">PDF pronto para baixar</h3>
+        <button type="button" class="link" id="voltar-conferencia">Voltar às iniciais</button>
+      </div>
+      <div id="conferencia-final"></div>
+      <div id="downloads" class="downloads"></div>
+      <div id="previa"></div>
+      <div class="acoes">
+        <button type="button" class="botao secundario" id="novo-processo">Outro processo</button>
+      </div>
+    </section>
+
+    <details class="como-funciona">
+      <summary>Como funciona</summary>
+      <ul>
+        <li><strong>Sem envio de dados.</strong> O PDF é aberto pelo próprio navegador, no seu computador. Nada é enviado a servidor algum nem fica guardado: ao fechar a aba, tudo some.</li>
+        <li><strong>Um PDF só.</strong> Comando interno, Parte I (versão anonimizada do texto) e Parte II (cópia integral). No agravo, as duas íntegras entram no mesmo PDF: a do agravo e a da origem.</li>
+        <li><strong>Cópia integral intacta.</strong> Na Parte II, todas as páginas da íntegra, sem alteração, inclusive fotos e documentos digitalizados.</li>
+        <li><strong>Quem vira iniciais.</strong> As partes listadas na capa do PJe (pessoas físicas e jurídicas, inclusive menor e representante legal). Entes públicos ficam por extenso. Advogados e peritos ficam, salvo se você marcar. Quando a capa traz alguém só em iniciais (menor, em regra), o site acha o nome por extenso no texto.</li>
+        <li><strong>Na ementa,</strong> o comando proíbe outros elementos que identifiquem as partes: nomes de filhos e parentes, endereço, escola, datas de nascimento, números de documentos e de outros processos.</li>
+      </ul>
+    </details>
+  </main>
+
+  <footer class="rodape">
+    <p>Plataforma feita por <strong>Lucas Falcão Fialho</strong> · T322195 · GDJFRS</p>
+    <p class="discreto">Gabinete do Des. Firmo · processamento 100% local, no navegador</p>
+  </footer>
+
+  <div id="aviso" class="aviso" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

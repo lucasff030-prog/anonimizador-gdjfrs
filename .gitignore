@@ -1,0 +1,6 @@
+# Nunca versionar autos reais: só o exemplo fictício gerado por testes/gerar_exemplo.py
+*.pdf
+!testes/exemplo_ficticio.pdf
+*.txt
+node_modules/
+.DS_Store
