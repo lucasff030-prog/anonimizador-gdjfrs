@@ -10,7 +10,7 @@ Plataforma para preparar a íntegra de processos em **segredo de justiça** baix
 Para quem usa inteligência artificial (Claude, Copilot) em processos em **segredo de justiça**: devolve **um PDF só**, com três partes.
 
 1. **Comando interno** (1 página, não integra os autos): em toda a minuta, as partes **somente pelas iniciais** ("Maria da Silva Santos" → "M. S. S."), inclusive em transcrições; **relatório e voto** com base na íntegra completa, tratando dos dados específicos necessários ao julgamento; **ementa** a partir do texto anonimizado, sem nenhum elemento que identifique as partes. A página lista cada parte, o nome nos autos e as iniciais; entes públicos ficam por extenso.
-2. **Parte I · texto anonimizado**: o texto da íntegra com as partes pelas iniciais e CPF, RG, endereço, contatos e dados bancários omitidos (cada grupo pode ser desligado).
+2. **Parte I · texto anonimizado**: o texto da íntegra com as partes pelas iniciais e CPF, RG, endereço, contatos e dados bancários omitidos.
 3. **Parte II · íntegra completa**: todas as páginas, sem alteração, com fotos e documentos. No agravo, a do agravo e a da origem, na ordem.
 
 Entram no comando as partes da capa do PJe e as de outras capas juntadas aos autos (herdeiros, inventariante, executado etc.). Quando a capa traz alguém só em iniciais (menor, em regra), o site acha o nome por extenso no texto.

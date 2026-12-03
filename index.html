@@ -50,8 +50,7 @@
     <ol class="etapas" aria-label="Etapas">
       <li data-etapa="1" class="ativa"><span>1</span>Recurso</li>
       <li data-etapa="2"><span>2</span>Íntegras</li>
-      <li data-etapa="3"><span>3</span>Iniciais</li>
-      <li data-etapa="4"><span>4</span>PDF</li>
+      <li data-etapa="4"><span>3</span>PDF</li>
     </ol>
 
     <!-- 1. Tipo de recurso -->
@@ -80,32 +79,7 @@
       <p class="ajuda" id="ajuda-arquivos"></p>
       <div id="zonas" class="zonas"></div>
       <div class="acoes">
-        <button type="button" class="botao" id="ir-conferencia" disabled>Continuar</button>
-      </div>
-    </section>
-
-    <!-- 3. Iniciais -->
-    <section class="cartao" id="etapa-3" hidden>
-      <div class="cabeca-etapa">
-        <h3 class="titulo-etapa">Confira as iniciais</h3>
-        <button type="button" class="link" id="voltar-arquivos">Voltar às íntegras</button>
-      </div>
-      <p class="ajuda">Estas são as partes encontradas nas capas do PJe e as iniciais que vão no comando e no texto anonimizado. Desmarque quem não deve ser trocado, ajuste as iniciais se precisar ou acrescente alguém.</p>
-      <div id="resumo-processo" class="resumo-processo"></div>
-      <div id="tabela-pessoas"></div>
-      <div class="acrescentar">
-        <label for="novo-nome">Faltou alguém (um filho, um familiar)? Escreva o nome completo, um por linha:</label>
-        <div class="linha-acrescentar">
-          <textarea id="novo-nome" rows="2" placeholder="Nome completo como aparece nos autos"></textarea>
-          <button type="button" class="botao secundario" id="acrescentar">Acrescentar</button>
-        </div>
-      </div>
-      <fieldset class="categorias">
-        <legend>No texto anonimizado, também omitir</legend>
-        <div id="lista-categorias"></div>
-      </fieldset>
-      <div class="acoes">
-        <button type="button" class="botao" id="gerar">Preparar o PDF</button>
+        <button type="button" class="botao" id="ir-conferencia" disabled>Preparar o PDF</button>
       </div>
     </section>
 
@@ -113,7 +87,7 @@
     <section class="cartao" id="etapa-4" hidden>
       <div class="cabeca-etapa">
         <h3 class="titulo-etapa">PDF pronto para baixar</h3>
-        <button type="button" class="link" id="voltar-conferencia">Voltar às iniciais</button>
+        <button type="button" class="link" id="voltar-conferencia">Voltar às íntegras</button>
       </div>
       <div id="downloads" class="downloads"></div>
       <div id="previa"></div>
@@ -127,8 +101,8 @@
       <ul>
         <li><strong>Sem envio de dados.</strong> O PDF é aberto pelo próprio navegador, no seu computador. Nada é enviado a servidor algum nem fica guardado: ao fechar a aba, tudo some.</li>
         <li><strong>Um PDF só, com três partes.</strong> Comando interno (1 página), Parte I (texto anonimizado) e Parte II (íntegra completa, sem alteração, com fotos e documentos). No agravo, a íntegra do agravo e a da origem entram no mesmo PDF.</li>
-        <li><strong>Quem vira iniciais.</strong> As partes da capa do PJe (pessoas físicas e jurídicas, inclusive menor e representante legal) e as partes de outras capas juntadas aos autos (herdeiros, inventariante, executado etc.). Entes públicos ficam por extenso. Advogados e peritos ficam, salvo se você marcar. Quando a capa traz alguém só em iniciais (menor, em regra), o site acha o nome por extenso no texto.</li>
-        <li><strong>No texto anonimizado</strong> também saem CPF, CNPJ, RG, CNH, endereços, CEP, telefones, e-mails e dados bancários (cada grupo pode ser desligado).</li>
+        <li><strong>Quem vira iniciais.</strong> As partes da capa do PJe (pessoas físicas e jurídicas, inclusive menor e representante legal) e as partes de outras capas juntadas aos autos (herdeiros, inventariante, executado etc.). Entes públicos ficam por extenso. Advogados e peritos ficam. Quando a capa traz alguém só em iniciais (menor, em regra), o site acha o nome por extenso no texto.</li>
+        <li><strong>No texto anonimizado</strong> também saem CPF, CNPJ, RG, CNH, endereços, CEP, telefones, e-mails e dados bancários.</li>
         <li><strong>Relatório e voto</strong> se apoiam na íntegra completa (Parte II), com fotos e documentos, e tratam dos dados específicos necessários ao julgamento, sempre com as partes pelas iniciais.</li>
         <li><strong>A ementa</strong> sai do texto anonimizado (Parte I) e não traz outros elementos que identifiquem as partes: nomes de filhos e parentes, endereço, escola, datas de nascimento, números de documentos e de outros processos.</li>
       </ul>

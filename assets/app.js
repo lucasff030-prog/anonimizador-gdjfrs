@@ -22,15 +22,6 @@ const TIPOS = {
   },
 };
 
-const NOMES_TIPO = {
-  pf: "Pessoa física",
-  pj: "Pessoa jurídica",
-  ente: "Ente público",
-  advogado: "Advogado(a)",
-  auxiliar: "Perito / auxiliar",
-  manual: "Acrescentado",
-};
-
 const estado = {
   tipo: null,
   arquivos: {},
@@ -104,7 +95,7 @@ function baixar(blob, nome) {
 const capitalizar = (s) => (s || "").toLowerCase().replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toUpperCase()).replace(/\b(De|Da|Do|Das|Dos|E)\b/g, (m) => m.toLowerCase());
 
 function irPara(n) {
-  for (let i = 1; i <= 4; i++) $("#etapa-" + i).hidden = i !== n;
+  for (const i of [1, 2, 4]) $("#etapa-" + i).hidden = i !== n;
   document.querySelectorAll(".etapas li").forEach((li) => {
     const e = Number(li.dataset.etapa);
     li.classList.toggle("ativa", e === n);
@@ -261,7 +252,7 @@ function atualizarContinuar() {
   const lendo = todos.some((a) => a.status === "lendo");
   const b = $("#ir-conferencia");
   b.disabled = lendo || !todos.some((a) => a.status === "pronto");
-  b.textContent = lendo ? "Lendo as íntegras…" : "Continuar";
+  b.textContent = lendo ? "Lendo as íntegras…" : "Preparar o PDF";
 }
 
 $("#ir-conferencia").addEventListener("click", () => {
@@ -281,10 +272,9 @@ $("#ir-conferencia").addEventListener("click", () => {
     estado.pessoas.push(...manuais);
     estado.pessoasDe = assinatura;
   }
-  montarConferencia();
-  irPara(3);
+  montarResultado();
+  irPara(4);
 });
-$("#voltar-arquivos").addEventListener("click", () => irPara(2));
 
 // ---------------------------------------------------------------------------------------------
 // 3. iniciais
@@ -301,150 +291,7 @@ function rotuloDoProcesso() {
   return s;
 }
 
-function montarConferencia() {
-  $("#resumo-processo").replaceChildren(
-    ...estado.docs.map((d) => {
-      const sig = d.capa.sigilo || "";
-      const publico = /^0\b|p[úu]blico/i.test(sig);
-      return h(
-        "div",
-        {},
-        h("b", {}, d.curto + ": "),
-        d.capa.classe ? capitalizar(d.capa.classe) + " " : "",
-        d.capa.numero || "(número não lido na capa)",
-        " ",
-        sig ? h("span", { class: "etiqueta " + (publico ? "publico" : "sigilo") }, publico ? "Público na capa" : "Segredo de justiça") : null,
-      );
-    }),
-  );
-  montarTabela();
-  $("#lista-categorias").replaceChildren(
-    ...A.CATEGORIAS.map((c) =>
-      h(
-        "label",
-        {},
-        h("input", {
-          type: "checkbox",
-          checked: estado.categorias.has(c.id),
-          onchange: (e) => (e.target.checked ? estado.categorias.add(c.id) : estado.categorias.delete(c.id)),
-        }),
-        c.rotulo,
-      ),
-    ),
-  );
-}
-
-function montarTabela() {
-  const alvo = $("#tabela-pessoas");
-  if (!estado.pessoas.length) {
-    alvo.replaceChildren(h("div", { class: "vazio" }, "Não achei a lista de partes na capa do PJe. Escreva abaixo o nome completo de cada parte."));
-    return;
-  }
-  const linhas = estado.pessoas.map((p) => {
-    const tipo = p.origem === "manual" ? "manual" : p.tipo;
-    const tr = h(
-      "tr",
-      { class: p.ativo ? "" : "desligada" },
-      h(
-        "td",
-        {},
-        h("input", {
-          type: "checkbox",
-          checked: p.ativo,
-          "aria-label": "Incluir " + p.nome + " no comando",
-          onchange: (e) => {
-            p.ativo = e.target.checked;
-            tr.classList.toggle("desligada", !p.ativo);
-            avisarColisoes();
-          },
-        }),
-      ),
-      h(
-        "td",
-        {},
-        h("div", { class: "nome-pessoa" }, p.nome),
-        h("div", { class: "papel" }, p.papeis.length ? p.papeis.join(" · ") : "Acrescentado por você"),
-        p.achados && p.achados.length
-          ? h(
-              "div",
-              { class: "achados" },
-              "Na capa está só em iniciais. Nome por extenso achado no texto (também vira as iniciais):",
-              p.achados.map((a) =>
-                h("label", {}, h("input", { type: "checkbox", checked: a.ativo, onchange: (e) => (a.ativo = e.target.checked) }), `${a.nome} (${a.n}×)`),
-              ),
-            )
-          : null,
-      ),
-      h(
-        "td",
-        {},
-        p.tipo === "ente"
-          ? h("span", { class: "por-extenso" }, "por extenso")
-          : h("input", {
-              class: "rotulo-input",
-              value: p.rotulo,
-              "aria-label": "Iniciais de " + p.nome,
-              oninput: (e) => {
-                p.rotulo = e.target.value;
-                avisarColisoes();
-              },
-              onblur: (e) => {
-                if (!e.target.value.trim()) e.target.value = p.rotulo = A.iniciais(p.nome);
-              },
-            }),
-      ),
-      h("td", {}, h("span", { class: "selo-tipo " + tipo }, NOMES_TIPO[tipo] || tipo)),
-    );
-    return tr;
-  });
-  alvo.replaceChildren(
-    h(
-      "table",
-      { class: "tabela" },
-      h("thead", {}, h("tr", {}, h("th", {}, "No comando"), h("th", {}, "Nome nos autos"), h("th", {}, "Na minuta"), h("th", {}, "Tipo"))),
-      h("tbody", {}, linhas),
-    ),
-    h("p", { class: "papel", id: "colisoes" }),
-  );
-  avisarColisoes();
-}
-
-function avisarColisoes() {
-  const el = $("#colisoes");
-  if (!el) return;
-  const por = new Map();
-  for (const p of estado.pessoas) {
-    if (!p.ativo || p.tipo === "ente") continue;
-    const k = p.rotulo.trim();
-    por.set(k, [...(por.get(k) || []), p]);
-  }
-  const rep = [...por.entries()].filter(([, l]) => l.length > 1);
-  el.textContent = rep.length
-    ? "Atenção: " + rep.map(([k, l]) => `${l.length} pessoas ficaram como “${k}”`).join("; ") + ". Se quiser diferenciá-las, ajuste as iniciais."
-    : "";
-}
-
-$("#acrescentar").addEventListener("click", () => {
-  const nomes = $("#novo-nome")
-    .value.split(/\n|;/)
-    .map((s) => s.trim())
-    .filter((s) => A.palavras(s).length);
-  for (const n of nomes) {
-    if (estado.pessoas.some((p) => A.chave(p.nome) === A.chave(n))) continue;
-    estado.pessoas.push(A.novaPessoa(n, "m" + ++estado.seq));
-  }
-  $("#novo-nome").value = "";
-  if (nomes.length) {
-    montarTabela();
-    avisar(nomes.length > 1 ? "Nomes acrescentados." : "Nome acrescentado.");
-  }
-});
-
-$("#gerar").addEventListener("click", () => {
-  montarResultado();
-  irPara(4);
-});
-$("#voltar-conferencia").addEventListener("click", () => irPara(3));
+$("#voltar-conferencia").addEventListener("click", () => irPara(2));
 
 // ---------------------------------------------------------------------------------------------
 // 4. PDF
@@ -539,8 +386,12 @@ function montarResultado() {
     ),
   );
   $("#previa").replaceChildren(
-    h("h4", { class: "titulo-etapa" }, "Página de comando"),
-    previaComando(dados, plano),
+    h(
+      "details",
+      { class: "ver-comando" },
+      h("summary", {}, "Ver a página de comando"),
+      previaComando(dados, plano),
+    ),
     h(
       "div",
       { class: "acoes" },
@@ -625,7 +476,7 @@ $("#novo-processo").addEventListener("click", () => {
   estado.pessoas = [];
   estado.pessoasDe = "";
   estado.docs = [];
-  for (const id of ["#zonas", "#tabela-pessoas", "#previa", "#downloads"]) $(id).replaceChildren();
+  for (const id of ["#zonas", "#previa", "#downloads"]) $(id).replaceChildren();
   document.querySelectorAll(".tipo").forEach((x) => x.classList.remove("escolhido"));
   irPara(1);
 });

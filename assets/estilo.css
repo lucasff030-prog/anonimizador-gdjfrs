@@ -430,3 +430,5 @@ main {
   background: rgba(255, 255, 255, .7); border-radius: 0 10px 10px 0; font-size: 14px; color: #3b4150; line-height: 1.55;
 }
 .fundamento strong { color: var(--azul); display: block; margin-bottom: 2px; }
+.ver-comando { margin-top: 4px; }
+.ver-comando summary { cursor: pointer; font-weight: 600; color: var(--azul); padding: 6px 0 12px; }

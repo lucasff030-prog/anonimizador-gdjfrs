@@ -645,7 +645,8 @@ export function pessoasDosAutos(docs) {
           tipo,
           origem: "capa",
           ativo: tipo === "pf" || tipo === "pj",
-          rotulo: tipo === "ente" ? nome : iniciais(nome),
+          // quem a capa já traz em iniciais fica com as iniciais da capa, como estão
+          rotulo: tipo === "ente" ? nome : soIniciais(nome) ? nome.replace(/\s+/g, " ").trim() : iniciais(nome),
           apelidos: [],
           achados: [],
           forcados: [],
