@@ -40,7 +40,11 @@
   <main id="conteudo">
     <section class="abertura">
       <h2>Anonimização de íntegras</h2>
-      <p>Para processos em <strong>segredo de justiça</strong>: solte a íntegra baixada do PJe e receba <strong>um PDF só</strong> com três partes. Primeiro, o <strong>comando interno</strong>: na minuta, as partes só pelas iniciais (<em>Maria da Silva Santos</em> vira <em>M. S. S.</em>); na ementa, nada que as identifique. Depois, a <strong>versão anonimizada</strong> do texto. Por fim, a <strong>cópia integral</strong>, com fotos e documentos.</p>
+      <p>Para usar <strong>inteligência artificial</strong> (Claude, Copilot) em processos em <strong>segredo de justiça</strong>: solte a íntegra baixada do PJe e receba <strong>um PDF só</strong>, com três partes. Primeiro, o <strong>comando interno</strong>: em toda a minuta, as partes só pelas iniciais (<em>Maria da Silva Santos</em> → <em>M. S. S.</em>); relatório e voto com base na íntegra completa; ementa sem nada que identifique as partes. Depois, o <strong>texto anonimizado</strong>, base da ementa. Por fim, a <strong>íntegra completa</strong>, com fotos e documentos, base do relatório e do voto.</p>
+      <aside class="fundamento">
+        <strong>Fundamento: Resolução CNJ nº 615/2025.</strong>
+        O art. 19, § 3º, IV, veda o uso de IA generativa privada ou externa ao Judiciário com documentos ou dados sigilosos ou protegidos por segredo de justiça, salvo quando devidamente anonimizados na origem ou quando adotados mecanismos técnicos e procedimentais que garantam a efetiva proteção desses dados. Anonimização na origem é a que elimina a associação entre os dados e a pessoa <em>antes</em> que eles sejam transmitidos à solução de IA (art. 30, § 1º). Aqui, o texto anonimizado é gerado no próprio computador, antes de qualquer envio.
+      </aside>
     </section>
 
     <ol class="etapas" aria-label="Etapas">
@@ -86,7 +90,7 @@
         <h3 class="titulo-etapa">Confira as iniciais</h3>
         <button type="button" class="link" id="voltar-arquivos">Voltar às íntegras</button>
       </div>
-      <p class="ajuda">Estas são as partes da capa do PJe e as iniciais que vão no comando e na versão anonimizada. Desmarque quem não deve ser trocado, ajuste as iniciais se precisar ou acrescente alguém.</p>
+      <p class="ajuda">Estas são as partes encontradas nas capas do PJe e as iniciais que vão no comando e no texto anonimizado. Desmarque quem não deve ser trocado, ajuste as iniciais se precisar ou acrescente alguém.</p>
       <div id="resumo-processo" class="resumo-processo"></div>
       <div id="tabela-pessoas"></div>
       <div class="acrescentar">
@@ -97,7 +101,7 @@
         </div>
       </div>
       <fieldset class="categorias">
-        <legend>Na versão anonimizada, também omitir</legend>
+        <legend>No texto anonimizado, também omitir</legend>
         <div id="lista-categorias"></div>
       </fieldset>
       <div class="acoes">
@@ -111,7 +115,6 @@
         <h3 class="titulo-etapa">PDF pronto para baixar</h3>
         <button type="button" class="link" id="voltar-conferencia">Voltar às iniciais</button>
       </div>
-      <div id="conferencia-final"></div>
       <div id="downloads" class="downloads"></div>
       <div id="previa"></div>
       <div class="acoes">
@@ -123,10 +126,11 @@
       <summary>Como funciona</summary>
       <ul>
         <li><strong>Sem envio de dados.</strong> O PDF é aberto pelo próprio navegador, no seu computador. Nada é enviado a servidor algum nem fica guardado: ao fechar a aba, tudo some.</li>
-        <li><strong>Um PDF só.</strong> Comando interno, Parte I (versão anonimizada do texto) e Parte II (cópia integral). No agravo, as duas íntegras entram no mesmo PDF: a do agravo e a da origem.</li>
-        <li><strong>Cópia integral intacta.</strong> Na Parte II, todas as páginas da íntegra, sem alteração, inclusive fotos e documentos digitalizados.</li>
-        <li><strong>Quem vira iniciais.</strong> As partes listadas na capa do PJe (pessoas físicas e jurídicas, inclusive menor e representante legal). Entes públicos ficam por extenso. Advogados e peritos ficam, salvo se você marcar. Quando a capa traz alguém só em iniciais (menor, em regra), o site acha o nome por extenso no texto.</li>
-        <li><strong>Na ementa,</strong> o comando proíbe outros elementos que identifiquem as partes: nomes de filhos e parentes, endereço, escola, datas de nascimento, números de documentos e de outros processos.</li>
+        <li><strong>Um PDF só, com três partes.</strong> Comando interno (1 página), Parte I (texto anonimizado) e Parte II (íntegra completa, sem alteração, com fotos e documentos). No agravo, a íntegra do agravo e a da origem entram no mesmo PDF.</li>
+        <li><strong>Quem vira iniciais.</strong> As partes da capa do PJe (pessoas físicas e jurídicas, inclusive menor e representante legal) e as partes de outras capas juntadas aos autos (herdeiros, inventariante, executado etc.). Entes públicos ficam por extenso. Advogados e peritos ficam, salvo se você marcar. Quando a capa traz alguém só em iniciais (menor, em regra), o site acha o nome por extenso no texto.</li>
+        <li><strong>No texto anonimizado</strong> também saem CPF, CNPJ, RG, CNH, endereços, CEP, telefones, e-mails e dados bancários (cada grupo pode ser desligado).</li>
+        <li><strong>Relatório e voto</strong> se apoiam na íntegra completa (Parte II), com fotos e documentos, e tratam dos dados específicos necessários ao julgamento, sempre com as partes pelas iniciais.</li>
+        <li><strong>A ementa</strong> sai do texto anonimizado (Parte I) e não traz outros elementos que identifiquem as partes: nomes de filhos e parentes, endereço, escola, datas de nascimento, números de documentos e de outros processos.</li>
       </ul>
     </details>
   </main>

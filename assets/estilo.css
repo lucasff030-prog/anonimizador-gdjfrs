@@ -425,3 +425,8 @@ main {
 .partes-pdf li { margin: 2px 0; }
 .botao.grande { padding: 15px 26px; font-size: 16px; }
 .fc-partes { font: 12px/1.5 var(--sans); color: var(--cinza); background: #f8f5ee; padding: 8px 10px; border-radius: 6px; margin-top: 10px !important; }
+.fundamento {
+  margin: 16px 0 0; max-width: 820px; padding: 12px 16px; border-left: 3px solid var(--ouro);
+  background: rgba(255, 255, 255, .7); border-radius: 0 10px 10px 0; font-size: 14px; color: #3b4150; line-height: 1.55;
+}
+.fundamento strong { color: var(--azul); display: block; margin-bottom: 2px; }

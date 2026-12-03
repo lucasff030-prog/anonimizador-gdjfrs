@@ -7,13 +7,15 @@ Plataforma para preparar a íntegra de processos em **segredo de justiça** baix
 
 ## O que faz
 
-Devolve **um PDF só**, com três partes:
+Para quem usa inteligência artificial (Claude, Copilot) em processos em **segredo de justiça**: devolve **um PDF só**, com três partes.
 
-1. **Comando interno** (não integra os autos): na minuta, as partes aparecem **somente pelas iniciais** ("Maria da Silva Santos" → "M. S. S."), inclusive dentro de transcrições; na ementa, **nenhum outro elemento que permita identificá-las** (nomes de filhos e parentes, endereços, escolas, datas de nascimento, números de documentos e de outros processos). A página lista cada parte da capa do PJe, o nome nos autos e as iniciais a usar; entes públicos ficam por extenso.
-2. **Parte I · versão anonimizada do texto**: o texto da íntegra com as partes pelas iniciais e CPF, RG, endereço, contatos e dados bancários omitidos (cada grupo pode ser desligado).
-3. **Parte II · cópia integral**: todas as páginas da íntegra, sem alteração, com fotos e documentos digitalizados. No agravo, a íntegra do agravo e a da origem, na ordem.
+1. **Comando interno** (1 página, não integra os autos): em toda a minuta, as partes **somente pelas iniciais** ("Maria da Silva Santos" → "M. S. S."), inclusive em transcrições; **relatório e voto** com base na íntegra completa, tratando dos dados específicos necessários ao julgamento; **ementa** a partir do texto anonimizado, sem nenhum elemento que identifique as partes. A página lista cada parte, o nome nos autos e as iniciais; entes públicos ficam por extenso.
+2. **Parte I · texto anonimizado**: o texto da íntegra com as partes pelas iniciais e CPF, RG, endereço, contatos e dados bancários omitidos (cada grupo pode ser desligado).
+3. **Parte II · íntegra completa**: todas as páginas, sem alteração, com fotos e documentos. No agravo, a do agravo e a da origem, na ordem.
 
-Quando a capa já traz alguém só em iniciais (menor, em regra), o site procura no texto o nome por extenso que corresponde a elas. Antes de baixar, a conferência mostra onde ainda aparecem palavras dos nomes (um familiar com o mesmo sobrenome, por exemplo) para decidir com um clique.
+Entram no comando as partes da capa do PJe e as de outras capas juntadas aos autos (herdeiros, inventariante, executado etc.). Quando a capa traz alguém só em iniciais (menor, em regra), o site acha o nome por extenso no texto.
+
+Fundamento: Resolução CNJ nº 615/2025, art. 19, § 3º, IV, e art. 30, § 1º (anonimização na origem, antes do envio à solução de IA).
 
 ## Privacidade
 

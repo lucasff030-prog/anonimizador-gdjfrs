@@ -657,6 +657,26 @@ export function pessoasDosAutos(docs) {
     }
   }
   const textos = docs.flatMap((d) => d.paginas.map((pg) => pg.texto));
+  // partes de outras capas juntadas aos autos (inventário, processo conexo...): "NOME (HERDEIRO)"
+  for (const { nome, papel } of partesEmOutrasCapas(textos)) {
+    const k = chave(nome);
+    if (mapa.has(k) || lista.some((p) => chave(p.nome).includes(k) || k.includes(chave(p.nome)))) continue;
+    const tipo = tipoDaParte(nome, papel);
+    const p = {
+      id: "p" + lista.length,
+      nome,
+      papeis: [papel + " (em outra capa nos autos)"],
+      tipo,
+      origem: "autos",
+      ativo: tipo === "pf" || tipo === "pj",
+      rotulo: tipo === "ente" ? nome : iniciais(nome),
+      apelidos: [],
+      achados: [],
+      forcados: [],
+    };
+    mapa.set(k, p);
+    lista.push(p);
+  }
   for (const p of lista) {
     if (p.tipo === "pf" && soIniciais(p.nome)) {
       p.achados = nomesPorIniciais(textos, p.nome).map((a) => ({ ...a, ativo: true }));
@@ -664,6 +684,32 @@ export function pessoasDosAutos(docs) {
     }
   }
   return lista;
+}
+
+// "VIVIANE DE TAL (HERDEIRO)" no meio do texto: capa de outro processo juntada aos autos.
+const PAPEIS_OUTRAS = [
+  "HERDEIR[OA]S?", "INVENTARIANTE", "INVENTARIAD[OA]", "AUTORA?", "R[ÉE]U", "R[ÉE]", "REQUERENTE", "REQUERID[OA]",
+  "EXEQUENTE", "EXECUTAD[OA]", "APELANTE", "APELAD[OA]", "AGRAVANTE", "AGRAVAD[OA]", "EMBARGANTE", "EMBARGAD[OA]",
+  "INTERESSAD[OA]", "TERCEIR[OA] INTERESSAD[OA]", "REPRESENTANTE LEGAL", "MENOR", "ALIMENTAND[OA]", "ALIMENTANTE",
+  "CURATELAD[OA]", "INTERDITAND[OA]", "INTERDITAD[OA]", "TUTELAD[OA]", "IMPETRANTE", "LITISCONSORTE", "CREDOR[A]?",
+  "DEVEDOR[A]?", "CONFINANTE", "VÍTIMA", "VITIMA", "OFENDID[OA]",
+].join("|");
+const OUTRA_CAPA_RE = new RegExp(String.raw`(?:^|[\n),;:])[ \t]*([A-ZÀ-ÖØ-Þ][A-ZÀ-ÖØ-Þ'’.\- ]{4,90}?)[ \t]*\((${PAPEIS_OUTRAS})\)`, "g");
+const CABECALHOS = /^(PARTES|ADVOGADOS|POLO ATIVO|POLO PASSIVO|OUTROS PARTICIPANTES|DOCUMENTOS)\s+/;
+
+export function partesEmOutrasCapas(textos) {
+  const vistos = new Map();
+  for (const t of textos) {
+    for (const m of t.matchAll(OUTRA_CAPA_RE)) {
+      let nome = m[1].replace(/\s+/g, " ").trim();
+      while (CABECALHOS.test(nome)) nome = nome.replace(CABECALHOS, "");
+      const sig = palavras(nome).filter((w) => !PARTICULAS.has(chave(w)));
+      if (sig.length < 2 || sig.every((w) => w.length === 1) || /\d/.test(nome)) continue;
+      const k = chave(nome);
+      if (!vistos.has(k)) vistos.set(k, { nome, papel: m[2] });
+    }
+  }
+  return [...vistos.values()];
 }
 
 export function novaPessoa(nome, id) {

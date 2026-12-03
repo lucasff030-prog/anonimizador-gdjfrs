@@ -1,7 +1,7 @@
 import * as pdfjs from "../vendor/pdfjs/pdf.min.mjs";
 import { extrairPdf } from "./extrair.js";
 import * as A from "./anonimizador.js";
-import { montarSaida, textoComando, REGRA_INICIAIS, REGRA_EMENTA, REGRA_PARTES } from "./comando.js";
+import { montarSaida, textoComando, linhaOrdem, fecho, REGRA_INICIAIS, REGRA_VOTO, REGRA_EMENTA, TITULO_VOTO, TITULO_EMENTA } from "./comando.js";
 
 pdfjs.GlobalWorkerOptions.workerSrc = new URL("../vendor/pdfjs/pdf.worker.min.mjs", import.meta.url).href;
 const BASE = new URL("../", import.meta.url).href;
@@ -38,8 +38,6 @@ const estado = {
   pessoasDe: "",
   docs: [],
   categorias: new Set(A.CATEGORIAS.filter((c) => c.padrao).map((c) => c.id)),
-  ignorados: new Set(),
-  resultado: null,
   seq: 0,
 };
 
@@ -282,7 +280,6 @@ $("#ir-conferencia").addEventListener("click", () => {
     for (const p of estado.pessoas) if (p.tipo === "ente") p.ativo = true;
     estado.pessoas.push(...manuais);
     estado.pessoasDe = assinatura;
-    estado.ignorados = new Set();
   }
   montarConferencia();
   irPara(3);
@@ -444,7 +441,7 @@ $("#acrescentar").addEventListener("click", () => {
 });
 
 $("#gerar").addEventListener("click", () => {
-  gerar();
+  montarResultado();
   irPara(4);
 });
 $("#voltar-conferencia").addEventListener("click", () => irPara(3));
@@ -473,13 +470,22 @@ function dadosComando() {
   };
 }
 
-// Versão anonimizada de cada íntegra + conferência
-function gerar() {
+function integrais() {
+  return estado.docs.map((d) => ({ titulo: d.titulo, total: d.paginas.length }));
+}
+
+function nomeSaida() {
+  const num = (estado.docs[0] && estado.docs[0].capa.numero) || "processo";
+  return `${num} - comando, texto anonimizado e íntegra.pdf`;
+}
+
+// Texto anonimizado de cada íntegra (Parte I do PDF)
+function anonimizar() {
   for (const p of estado.pessoas) {
     p.apelidos = (p.achados || []).filter((a) => a.ativo).map((a) => a.nome);
     p.forcados = p.forcados || [];
   }
-  const secoes = estado.docs.map((d) => {
+  return estado.docs.map((d) => {
     const r = A.anonimizarPaginas(
       d.paginas.map((p) => p.texto),
       estado.pessoas,
@@ -493,12 +499,6 @@ function gerar() {
       dados: Object.entries(r.cont).reduce((x, [k, v]) => x + (k === "links" ? 0 : v), 0),
     };
   });
-  const vest = A.vestigios(
-    secoes.flatMap((s) => s.paginas.map((p) => p.texto)),
-    estado.pessoas,
-  );
-  estado.resultado = { secoes, vest };
-  montarResultado();
 }
 
 function resumoParteI() {
@@ -510,19 +510,14 @@ function resumoParteI() {
   );
 }
 
-function nomeSaida() {
-  const num = (estado.docs[0] && estado.docs[0].capa.numero) || "processo";
-  return `${num} - comando, versão anonimizada e cópia integral.pdf`;
-}
-
 function montarResultado() {
   const dados = dadosComando();
-  const { secoes } = estado.resultado;
-  const arqs = estado.docs.flatMap((d) => d.arqs);
-  const paginas = arqs.reduce((x, a) => x + a.paginas.length, 0);
-  const bytes = arqs.reduce((x, a) => x + a.tamanho, 0);
+  const secoes = anonimizar();
+  const ints = integrais();
+  const plano = { parteI: null, integrais: ints };
+  const bytes = estado.docs.flatMap((d) => d.arqs).reduce((x, a) => x + a.tamanho, 0);
   const botao = h("button", { type: "button", class: "botao ouro grande" }, svg(ICONE.baixar), "Baixar o PDF");
-  botao.addEventListener("click", () => baixarUnico(dados, botao));
+  botao.addEventListener("click", () => baixarUnico(dados, secoes, botao));
   $("#downloads").replaceChildren(
     h(
       "div",
@@ -534,18 +529,18 @@ function montarResultado() {
         h(
           "ol",
           { class: "partes-pdf" },
-          h("li", {}, "Comando interno: iniciais na minuta; ementa sem elementos de identificação"),
-          h("li", {}, `Parte I · versão anonimizada do texto (${secoes.reduce((x, s) => x + s.nomes, 0)} nomes trocados, ${secoes.reduce((x, s) => x + s.dados, 0)} dados omitidos)`),
-          h("li", {}, `Parte II · cópia integral, com fotos e documentos: ${secoes.map((s) => s.titulo.toLowerCase()).join(" + ")} (${paginas} páginas, ${tamanho(bytes)})`),
+          h("li", {}, "Comando interno (1 página): partes só pelas iniciais; relatório e voto pela íntegra completa; ementa sem elementos de identificação"),
+          h("li", {}, `Parte I · texto anonimizado, base da ementa (${secoes.reduce((x, s) => x + s.nomes, 0)} nomes trocados, ${secoes.reduce((x, s) => x + s.dados, 0)} dados omitidos)`),
+          h("li", {}, `Parte II · íntegra completa, com fotos e documentos, base do relatório e do voto: ${ints.map((s) => `${s.titulo.toLowerCase()} (${s.total} páginas)`).join(" + ")}`),
         ),
+        h("span", { class: "papel" }, `Tamanho aproximado: ${tamanho(bytes)}`),
       ),
       h("div", { class: "botoes" }, botao),
     ),
   );
-  montarConferenciaFinal();
   $("#previa").replaceChildren(
     h("h4", { class: "titulo-etapa" }, "Página de comando"),
-    previaComando(dados),
+    previaComando(dados, plano),
     h(
       "div",
       { class: "acoes" },
@@ -556,7 +551,7 @@ function montarResultado() {
           class: "botao secundario",
           onclick: async () => {
             try {
-              await navigator.clipboard.writeText(textoComando(dados));
+              await navigator.clipboard.writeText(textoComando(dados, plano));
               avisar("Texto do comando copiado.");
             } catch {
               avisar("Não consegui copiar.");
@@ -570,7 +565,7 @@ function montarResultado() {
   );
 }
 
-async function baixarUnico(dados, botao) {
+async function baixarUnico(dados, secoes, botao) {
   if (!window.PDFLib) return avisar("O gerador de PDF ainda está carregando. Tente de novo.");
   const original = [...botao.childNodes];
   botao.disabled = true;
@@ -579,9 +574,7 @@ async function baixarUnico(dados, botao) {
   try {
     const arquivos = [];
     for (const d of estado.docs) for (const a of d.arqs) arquivos.push({ bytes: await a.file.arrayBuffer() });
-    const anon = { resumo: resumoParteI(), secoes: estado.resultado.secoes };
-    const integrais = estado.docs.map((d) => ({ titulo: d.titulo, total: d.paginas.length }));
-    const pdf = await montarSaida(window.PDFLib, arquivos, dados, anon, integrais);
+    const pdf = await montarSaida(window.PDFLib, arquivos, dados, { resumo: resumoParteI(), secoes }, integrais());
     baixar(new Blob([pdf], { type: "application/pdf" }), nomeSaida());
   } catch (e) {
     console.error(e);
@@ -591,77 +584,7 @@ async function baixarUnico(dados, botao) {
   botao.replaceChildren(...original);
 }
 
-function montarConferenciaFinal() {
-  const alvo = $("#conferencia-final");
-  const lista = estado.resultado.vest.filter((g) => !estado.ignorados.has(g.chave));
-  if (!lista.length) {
-    alvo.replaceChildren(
-      h("div", { class: "painel ok" }, h("h4", {}, svg(ICONE.ok), "Versão anonimizada sem pendências"), h("p", {}, "Nenhuma palavra dos nomes trocados ficou no texto da Parte I.")),
-    );
-    return;
-  }
-  const mostrar = lista.slice(0, 6);
-  const resto = lista.slice(6);
-  alvo.replaceChildren(
-    h(
-      "div",
-      { class: "painel atencao" },
-      h("h4", {}, svg(ICONE.alerta), "Confira antes de baixar"),
-      h("p", {}, "Na versão anonimizada ainda aparecem palavras dos nomes trocados. Costuma ser um familiar com o mesmo sobrenome (troque) ou alguém sem relação, como um servidor (mantenha)."),
-      mostrar.map(vestigioEl),
-      resto.length ? h("details", { class: "mais-vestigios" }, h("summary", {}, `Mais ${resto.length} ${resto.length === 1 ? "trecho" : "trechos"}`), resto.map(vestigioEl)) : null,
-    ),
-  );
-}
-
-function vestigioEl(g) {
-  const ini = A.iniciais(g.nome);
-  const existente = estado.pessoas.find((p) => p.ativo && p.tipo !== "ente" && p.rotulo.replace(/\s/g, "") === ini.replace(/\s/g, ""));
-  const acao = g.unica
-    ? h("button", { type: "button", class: "mini forte", onclick: () => ocultarPalavra(g) }, `Trocar por ${g.rotulo} em todo o texto`)
-    : h("button", { type: "button", class: "mini forte", onclick: () => trocarNome(g, existente) }, `Trocar por ${existente ? existente.rotulo : ini}`);
-  const manter = h(
-    "button",
-    {
-      type: "button",
-      class: "mini",
-      onclick: () => {
-        estado.ignorados.add(g.chave);
-        montarConferenciaFinal();
-      },
-    },
-    "Manter",
-  );
-  return h(
-    "div",
-    { class: "vestigio" },
-    h("div", { class: "qual" }, h("b", {}, g.nome), ` · ${g.n} ${g.n === 1 ? "vez" : "vezes"}`, g.unica ? ` · palavra do nome de ${g.rotulo}` : ` · contém “${g.palavra}”, do nome de ${g.rotulo}`),
-    h("div", { class: "botoes" }, acao, manter),
-    h("div", { class: "ctx" }, g.trecho.antes, h("mark", {}, g.trecho.nome), g.trecho.depois),
-  );
-}
-
-function ocultarPalavra(g) {
-  const p = estado.pessoas.find((x) => x.id === g.pessoaId);
-  if (!p) return;
-  p.forcados = p.forcados || [];
-  if (!p.forcados.includes(g.palavraChave)) p.forcados.push(g.palavraChave);
-  gerar();
-  avisar(`“${g.palavra}” trocado por ${p.rotulo}.`);
-}
-
-function trocarNome(g, existente) {
-  if (existente) {
-    existente.achados = existente.achados || [];
-    existente.achados.push({ nome: g.nome, n: g.n, ativo: true });
-  } else {
-    estado.pessoas.push(A.novaPessoa(g.nome, "m" + ++estado.seq));
-  }
-  gerar();
-  avisar(`“${g.nome}” trocado por ${existente ? existente.rotulo : A.iniciais(g.nome)}.`);
-}
-
-function previaComando(d) {
+function previaComando(d, plano) {
   return h(
     "div",
     { class: "folha-comando", "aria-label": "Prévia da página de comando" },
@@ -671,7 +594,7 @@ function previaComando(d) {
       { class: "fc-corpo" },
       h("p", { class: "fc-processo" }, d.processo),
       d.sigilo ? h("p", { class: "fc-sigilo" }, "Capa do PJe: Nível de Sigilo " + d.sigilo) : null,
-      h("p", { class: "fc-partes" }, REGRA_PARTES),
+      h("p", { class: "fc-sigilo" }, linhaOrdem(plano)),
       h("h5", {}, "1. Na minuta, as partes aparecem SOMENTE pelas iniciais."),
       h("p", {}, REGRA_INICIAIS),
       d.linhas.map((l) =>
@@ -683,12 +606,14 @@ function previaComando(d) {
           h("div", {}, "Na minuta: ", h("b", {}, l.minuta)),
         ),
       ),
-      h("h5", {}, "2. Na ementa, nenhum outro elemento que permita identificar as partes."),
+      h("h5", {}, TITULO_VOTO),
+      h("p", {}, REGRA_VOTO),
+      h("h5", {}, TITULO_EMENTA),
       h("p", {}, REGRA_EMENTA),
       h(
         "p",
         { class: "fc-fecho" },
-        `Esta página não integra os autos e não deve ser citada. Inserida em ${d.data} pela plataforma do Gabinete do Des. Firmo.`,
+        fecho(d.data),
       ),
     ),
   );
@@ -700,9 +625,7 @@ $("#novo-processo").addEventListener("click", () => {
   estado.pessoas = [];
   estado.pessoasDe = "";
   estado.docs = [];
-  estado.resultado = null;
-  estado.ignorados = new Set();
-  for (const id of ["#zonas", "#tabela-pessoas", "#previa", "#downloads", "#conferencia-final"]) $(id).replaceChildren();
+  for (const id of ["#zonas", "#tabela-pessoas", "#previa", "#downloads"]) $(id).replaceChildren();
   document.querySelectorAll(".tipo").forEach((x) => x.classList.remove("escolhido"));
   irPara(1);
 });
