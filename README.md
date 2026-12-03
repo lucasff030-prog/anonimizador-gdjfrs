@@ -36,3 +36,5 @@ Nunca coloque autos reais neste repositório: o `.gitignore` barra PDFs, exceto 
 Plataforma feita por **Lucas Falcão Fialho** · T322195 · GDJFRS
 
 Bibliotecas: [pdf.js](https://github.com/mozilla/pdf.js) (Apache 2.0) e [pdf-lib](https://github.com/Hopding/pdf-lib) (MIT), licenças em `vendor/`.
+
+Ao publicar mudança, troque o `?v=` de `index.html` e dos `import` de `assets/app.js` (evita o navegador misturar arquivo novo com antigo em cache).

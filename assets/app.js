@@ -1,7 +1,7 @@
 import * as pdfjs from "../vendor/pdfjs/pdf.min.mjs";
-import { extrairPdf } from "./extrair.js";
-import * as A from "./anonimizador.js";
-import { montarSaida, textoComando, linhaOrdem, fecho, REGRA_INICIAIS, REGRA_VOTO, REGRA_EMENTA, TITULO_VOTO, TITULO_EMENTA } from "./comando.js";
+import { extrairPdf } from "./extrair.js?v=202612031830";
+import * as A from "./anonimizador.js?v=202612031830";
+import { montarSaida, textoComando, linhaOrdem, fecho, REGRA_INICIAIS, REGRA_VOTO, REGRA_EMENTA, TITULO_VOTO, TITULO_EMENTA } from "./comando.js?v=202612031830";
 
 pdfjs.GlobalWorkerOptions.workerSrc = new URL("../vendor/pdfjs/pdf.worker.min.mjs", import.meta.url).href;
 const BASE = new URL("../", import.meta.url).href;
